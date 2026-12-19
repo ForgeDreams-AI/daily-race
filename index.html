@@ -2,12 +2,78 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="refresh" content="0; url=https://dailies.forgedreams.ai/games/daily-race/">
-<link rel="canonical" href="https://dailies.forgedreams.ai/games/daily-race/">
-<title>Daily Race has moved</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b1411">
+<link rel="manifest" href="manifest.json">
+<title>So I Died - Part One: The Forest</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;touch-action:none}
+html,body{margin:0;height:100%;background:#0b1411;color:#eef3e8;font-family:system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.win{position:fixed;background:rgba(10,24,40,.82);border:2px solid #7fb8ff;border-radius:6px;padding:8px 12px;font-size:13px;box-shadow:0 0 12px #3a7fd855}
+#hud{display:none}
+#status{top:10px;left:10px;width:230px}
+#status b{color:#9fd0ff;letter-spacing:.08em;font-size:12px}
+.bar{height:10px;background:#1a2a3a;border-radius:5px;overflow:hidden;margin-top:4px}
+#hpfill{height:100%;background:#e0453a;width:100%}
+#xpfill{height:100%;background:#e8c040;width:0}
+#quest{top:10px;right:10px;width:min(300px,44vw)}
+#party{top:calc(100% - 28px);left:10px;font-size:11px;opacity:.8;position:fixed}
+#msg{left:50%;top:84px;transform:translateX(-50%);width:min(560px,88vw);text-align:center;opacity:0;transition:opacity .4s;pointer-events:none;background:rgba(10,24,40,.82);border:2px solid #7fb8ff;border-radius:6px;padding:8px 12px;position:fixed;font-size:14px}
+#warn{display:none;left:50%;top:150px;transform:translateX(-50%);width:min(460px,88vw);text-align:center;border-color:#ff4040;background:rgba(60,8,8,.88);color:#ffb0b0;font-weight:700;animation:p .7s infinite alternate}
+@keyframes p{to{box-shadow:0 0 22px #ff2020}}
+#toll{display:none;left:50%;top:40%;transform:translate(-50%,-50%);text-align:center;border-color:#ff7070;font-size:15px;line-height:1.5}
+#compass{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);text-align:center;pointer-events:none}
+#arrow{font-size:26px;color:#ffe070;display:none;text-shadow:0 0 8px #000}
+#dist{font-size:12px;opacity:.85}
+#freebar{display:none;left:50%;bottom:90px;transform:translateX(-50%);width:min(320px,70vw);text-align:center;border-color:#ffb0d0}
+#freefill{height:100%;background:#ff9ec6;width:0}
+#joy{position:fixed;left:0;bottom:0;width:48vw;height:48vh;touch-action:none}
+#knobwrap{position:absolute;left:34px;bottom:34px;width:110px;height:110px;border-radius:50%;border:2px solid #ffffff44;background:#ffffff14;display:none}
+#knob{position:absolute;left:30px;top:30px;width:50px;height:50px;border-radius:50%;background:#ffffff66}
+.btn{position:fixed;border-radius:50%;border:3px solid #ffffff88;background:#ffffff22;color:#fff;font-weight:700;display:none;align-items:center;justify-content:center;text-align:center;font-size:14px}
+#btnAtk{right:26px;bottom:34px;width:92px;height:92px;background:#d0303066}
+#btnFree{right:130px;bottom:50px;width:70px;height:70px;background:#e880b066;font-size:12px}
+@media (pointer:coarse){#knobwrap,.btn{display:flex}#knobwrap{display:block}}
+.screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,#17302a,#070d0b)}
+#end{display:none;background:#070d0bcc}
+h1{font-size:clamp(44px,12vw,92px);margin:0;letter-spacing:.02em;transform:skew(-6deg);text-shadow:4px 4px 0 #000,0 0 30px #7fd68a66}
+.sub{font-size:clamp(14px,3.6vw,20px);letter-spacing:.2em;margin:6px 0 26px;color:#c8e8c0}
+button.go{font-size:20px;padding:14px 38px;border-radius:8px;border:2px solid #7fb8ff;background:#13304a;color:#fff;font-weight:700;cursor:pointer;touch-action:manipulation}
+.how{margin-top:22px;max-width:480px;font-size:13px;line-height:1.6;color:#b8c8b8}
+</style>
 </head>
 <body>
-<p>Daily Race has moved to <a href="https://dailies.forgedreams.ai/games/daily-race/">dailies.forgedreams.ai/games/daily-race/</a></p>
-<script>location.replace("https://dailies.forgedreams.ai/games/daily-race/");</script>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div class="win" id="status"><b>STATUS</b> Kaelen <span id="lvl" style="float:right">Lv.1</span>
+    <div class="bar"><div id="hpfill"></div></div>
+    <div style="font-size:11px;margin-top:2px"><span id="hptxt"></span> <span id="gold" style="float:right;color:#ffd870"></span></div>
+    <div class="bar" style="height:5px"><div id="xpfill"></div></div></div>
+  <div class="win" id="quest"></div>
+  <div id="party"></div>
+  <div id="msg"></div>
+  <div class="win" id="warn"></div>
+  <div class="win" id="toll"></div>
+  <div class="win" id="freebar">FREEING THE THORNMOTHER<div class="bar"><div id="freefill"></div></div></div>
+  <div id="compass"><div id="arrow">&#9650;</div><div id="dist"></div></div>
+  <div id="joy"><div id="knobwrap"><div id="knob"></div></div></div>
+  <div class="btn" id="btnAtk">ATTACK</div>
+  <div class="btn" id="btnFree">FREE<br>[E]</div>
+</div>
+<div class="screen" id="title">
+  <div class="sub">LOGAN ABELE'S BOOK ONE</div>
+  <h1>SO I DIED.</h1>
+  <div class="sub">WOKE UP IN ANOTHER WORLD.</div>
+  <button class="go" id="play">PART ONE: THE FOREST</button>
+  <div class="how">Move: WASD / arrows / left thumb<br>Attack: Space / click / ATTACK<br>Free a Warden: hold E / FREE<br>Die and the Toll takes 30% gold and 2 levels.</div>
+</div>
+<div class="screen" id="end">
+  <div class="sub">THE FIRST SEAL IS BROKEN</div>
+  <h1 style="font-size:clamp(34px,9vw,64px)">Wardens are prisoners,<br>not monsters.</h1>
+  <div class="sub" style="margin-top:20px">PART TWO: THE DESERT - COMING SOON</div>
+  <button class="go" id="replay">PLAY AGAIN</button>
+</div>
+<script type="module" src="dist/game.js"></script>
 </body>
 </html>
